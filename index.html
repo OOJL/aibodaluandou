@@ -12,14 +12,14 @@
 </style>
 </head>
 <body><div class="shell">
-<header class="top"><div class="brand"><div class="mark">✦</div><div><div class="eyebrow">ORBIT CLASH</div><h1>幽界大乱斗</h1></div></div><div class="header-right"><span class="version">v0.11 · 幽界打捞员 / 平衡调整</span><button id="sound" class="ghost" aria-pressed="false">音效 关</button></div></header>
+<header class="top"><div class="brand"><div class="mark">✦</div><div><div class="eyebrow">ORBIT CLASH</div><h1>幽界大乱斗</h1></div></div><div class="header-right"><span class="version">v0.12 · 十万血靶子</span><button id="sound" class="ghost" aria-pressed="false">音效 关</button></div></header>
 <main id="setup">
  <div class="page-title"><div><div class="eyebrow">01 / CHARACTER SELECT</div><h2 id="selectTitle">选择 P1 的核心</h2><p>按顺序选择并确认每个席位，角色可以重复。</p></div><div class="steps"><span class="active">选角</span><i>›</i><span>瞄准</span><i>›</i><span>对决</span></div></div>
  <section class="panel"><div class="settings"><label>人数 <select id="count"><option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option></select></label><label>模式 <select id="matchMode"><option value="3">先赢 3 局</option><option value="1">单局测试</option></select></label><label>地图 <select id="map"><option value="standard">星轨六角台</option><option value="compact">狭小庭院</option><option value="octagon">虚空八角台</option><option value="diamond">晶核菱形台</option><option value="circle">环形星港</option><option value="long">幽界长廊</option></select></label><label>回合时限 <select id="limit"><option value="120">120 秒</option><option value="60">60 秒</option><option value="180">180 秒</option><option value="0">不限时</option></select></label></div></section>
  <div id="slots" class="slot-grid" aria-label="玩家席位"></div>
  <div class="setup-grid"><section class="panel"><div class="panel-head"><h3>角色列表</h3><span class="sub"><span class="rarity-guide" id="rarityGuide"></span></span></div><div id="roster" class="roster"></div></section><section class="panel"><div class="panel-head"><h3>角色详情</h3><span class="sub" id="detailLabel">当前选择</span></div><div id="detail" class="detail"></div></section></div>
  <div class="actions"><span class="muted" id="selectionNote"></span><div class="right"><button id="resetPick">重置选角</button><button id="confirm" class="primary">确认 P1</button></div></div>
- <p class="foot">自动物理对决 · 每个席位独立计算技能、叠层与生命值。默认普通核心生命 500；无头像靶子为 1000。</p>
+ <p class="foot">自动物理对决 · 每个席位独立计算技能、叠层与生命值。默认普通核心生命 500；无头像靶子为 100,000。</p>
 </main>
 <main id="battle" class="hidden">
  <div class="page-title"><div><div class="eyebrow" id="battleStep">02 / LAUNCH</div><h2 id="battleTitle">设定 P1 发射轨迹</h2><p id="battleSubtitle">点击场地或调整角度；其余核心自动发射。</p></div><div class="steps"><span>选角</span><i>›</i><span id="aimStep" class="active">瞄准</span><i>›</i><span id="fightStep">对决</span></div></div>
@@ -39,7 +39,7 @@ const DRAGON_PORTRAIT='data:image/webp;base64,UklGRtzKAgBXRUJQVlA4WAoAAAAwAAAAPw
 const ROLES={
  collector:{name:'幽界打捞员',rarity:'SSR',tags:['大作者','男','路边','射击'],hp:500,speed:100,collision:10,portrait:PORTRAIT,description:'远程弹珠 · 叠层 / 领域 / 持续爆发',skills:[['技能','插图制造','每秒朝随机敌人发射白色弹珠，伤害10，可反弹1–3次。命中敌人获得1层灵感并附加1层星宇；每层灵感提供12%减伤及30移速，每层星宇提供20%易伤。白弹回击自身恢复10生命；每次受到敌方伤害时额外发射1颗白弹。'],['被动','插图大爆发','5层灵感清空，朝敌人方向扇形发射9颗黑弹，每颗伤害25、移速200、反弹3次。命中敌人增加10最大生命并恢复5%最大生命。黑弹回击自身恢复20生命，并永久增加5移速（可叠加）。'],['被动','幽的空中花园','目标星宇达到5层时清空其星宇，开启领域3秒。全场弹珠反弹次数+3、速度+50，自身移速+50；触发以目标为中心、半径80的爆炸，对目标造成打捞员自身最大生命10%的基础伤害，范围内其他敌人受到一半基础伤害，自身回复实际造成的伤害。领域期间自己的所有弹珠额外附带自身最大生命3%的伤害。'],['被动','仇恨吸引机','每5秒随机锁定一名敌人，以350速度强制贴近至双方球体接触。']]},
  dragon:{name:'绝凶龙神',rarity:'SSR',tags:['玩家化身','男','神','突击'],hp:500,speed:100,collision:10,portrait:DRAGON_PORTRAIT,description:'突击 · 龙火冲撞 / 龙息 / 龙炎 / 连锁雷电',skills:[['技能','龙火冲撞','蓄力3.5秒，以350移速追击敌人直至相撞（两次冲撞启动至少间隔3秒），蓄力撞击伤害25。撞击后额外生成3个半径60的火坑，持续2秒，各造成每秒自身最大生命5%的伤害；火坑存在期间自身每秒回复5%最大生命。蓄力撞击后获得持续3秒的60移速加成，每命中3次释放一次龙息：以160移速行动，向敌人喷射长度600、直径30的火柱，持续6秒，每秒对范围内敌人造成15伤害。龙息结束后继续冲撞。'],['被动','散气聚形','每次实际受伤后有15%概率获得一次免伤机会，并获得30移速加成（持续至本局结束，不可叠加）；下一次攻击免伤并将该次伤害返还攻击者。'],['被动','龙火不息','每次撞击生成2个半径60、持续2秒的火坑，并施加1层持续3秒的龙炎（最多5层，各层独立计时）。每层每秒偷取敌人最大生命3%，并增加自身当前最大生命3%；5层每秒合计15%。达到5层后再次命中，清空原有5层并重新从1层叠加，同时永久增加5移速（可叠加）。'],['被动','龙雷连锁','每次撞击释放最多命中2名敌人的连锁雷电，每次造成自身最大生命5%的伤害，叠加1层雷电蓄能；满5层清空并麻痹1秒。']]},
- dummy:{name:'无头像靶子',rarity:'R',tags:['测试角色','无头像'],hp:1000,speed:0,collision:0,portrait:null,description:'恢复 · 固定站位',skills:[['技能','自我修复','每秒恢复5%最大生命值，即50生命。'],['被动','原地不动','始终固定在初始位置，不会被其他核心碰撞推移。']]}
+ dummy:{name:'无头像靶子',rarity:'R',tags:['测试角色','无头像'],hp:100000,speed:0,collision:0,portrait:null,description:'恢复 · 固定站位',skills:[['技能','自我修复','每秒恢复5%最大生命值，即5000生命。'],['被动','原地不动','始终固定在初始位置，不会被其他核心碰撞推移。']]}
 };
 const RARITIES=['SSR','SR','R'];
 const COLLECTOR_LINES={hurt:['别催了别催了','在做了，在做了','等狗舔完了面，鸡啄完了米','火纹真好玩'],hit:['哼哼~','插图连爆','创似你们','除了我都是🐖']};
